@@ -430,7 +430,8 @@ export default function App() {
                   className="slip-zoom-wrapper origin-top shadow-md transition-transform duration-150"
                   style={{
                     transform: `scale(${zoom})`,
-                    width: '816px',
+                    minWidth: '816px',
+                    width: 'max-content',
                     marginBottom: `${(zoom - 1) * 1056}px`,
                   }}
                 >
@@ -475,7 +476,7 @@ export default function App() {
       <div
         aria-hidden="true"
         className="no-print pointer-events-none fixed left-[-10000px] top-0 bg-white"
-        style={{ width: '816px' }}
+        style={{ minWidth: '816px', width: 'max-content' }}
       >
         <div ref={pdfSurfaceRef}>
           <SlipPreviewDocument data={slipData} pdfMode />

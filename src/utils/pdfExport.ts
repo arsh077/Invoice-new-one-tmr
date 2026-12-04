@@ -23,7 +23,7 @@ export async function exportSlipElementToPdf(
 ): Promise<void> {
   await waitForImages(element);
 
-  const widthPx = element.offsetWidth || 816;
+  const widthPx = Math.max(element.offsetWidth || 816, element.scrollWidth || 816);
   const heightPx = element.scrollHeight || 1056;
 
   const dataUrl = await toPng(element, {

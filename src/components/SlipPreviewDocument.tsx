@@ -64,7 +64,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         className="slip-body"
         style={{
           paddingTop: print_options.show_browser_chrome ? '22px' : '40px',
-          paddingRight: '162px',
+          paddingRight: '48px',
           paddingBottom: print_options.show_browser_chrome ? '32px' : '36px',
           paddingLeft: '48px',
           flex: '1 1 auto',
@@ -73,6 +73,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         {/* Top 3-Column Registry Header */}
         <div
           style={{
+            width: '606px',
             display: 'grid',
             gridTemplateColumns: '1fr auto 1fr',
             alignItems: 'start',
@@ -155,6 +156,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         {/* Centered Document Title */}
         <h2
           style={{
+            width: '606px',
             textAlign: 'center',
             fontFamily: "'Liberation Sans', Arial, Helvetica, sans-serif",
             fontSize: '15px',
@@ -171,6 +173,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         {/* Applicant / Attorney & Transaction Metadata Grid */}
         <div
           style={{
+            width: '606px',
             display: 'grid',
             gridTemplateColumns: '1fr 222px',
             columnGap: '14px',
@@ -307,32 +310,36 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={6} style={{ padding: '6px 4px' }}>
+              <td colSpan={6} style={{ padding: '4.5px 3.5px', whiteSpace: 'nowrap' }}>
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'baseline',
-                    gap: '16px',
+                    gap: '14px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   <span style={{ whiteSpace: 'nowrap' }}>Amount in Words :</span>
-                  <span>{amountInWords}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{amountInWords}</span>
                 </div>
               </td>
               <td
                 colSpan={2}
                 style={{
                   textAlign: 'right',
-                  padding: '4px 5px',
+                  padding: '3.5px 4px',
                   whiteSpace: 'nowrap',
                 }}
               >
                 <span>Total : </span>
-                <span style={{ fontSize: '15px', lineHeight: 1, marginLeft: '2px' }}>
+                <span style={{ fontSize: '13.5px', lineHeight: 1, marginLeft: '2px' }}>
                   ₹
                 </span>
               </td>
-              <td className="tabular-nums" style={{ padding: '4px 4px' }}>
+              <td
+                className="tabular-nums"
+                style={{ padding: '3.5px 3.5px', whiteSpace: 'nowrap' }}
+              >
                 {totalAmount}
               </td>
             </tr>
@@ -342,6 +349,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         {/* Receipt Statement, Payment Mode, Status & Footer Declaration */}
         <div
           style={{
+            width: '606px',
             marginTop: '12px',
             fontSize: '9.5px',
             lineHeight: 1.48,
