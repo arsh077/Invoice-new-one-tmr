@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Printer, RotateCcw, Save } from 'lucide-react';
 import { JsonSchemaView } from './components/JsonSchemaView';
 import { SavedSlipsView } from './components/SavedSlipsView';
 import { SlipEditorForm } from './components/SlipEditorForm';
 import { SlipPreviewDocument } from './components/SlipPreviewDocument';
 import type { AcknowledgementSlipData } from './types/slip';
+import { exportSlipElementToPdf } from './utils/pdfExport';
 import {
   calculateTotalAmount,
   createReferenceSlip,
@@ -62,6 +63,8 @@ export default function App() {
   );
   const [showErrors, setShowErrors] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const pdfSurfaceRef = useRef<HTMLDivElement>(null);
 
   const validationErrors = useMemo(
     () => (showErrors ? validateSlipData(slipData) : {}),
@@ -125,17 +128,37 @@ export default function App() {
     showNotice('Reset to original IP India reference slip.');
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     const errs = validateSlipData(slipData);
     if (hasValidationErrors(errs)) {
       setShowErrors(true);
       setActiveTab('editor');
       setMobilePane('form');
-      showNotice('Fix highlighted required fields before printing.');
+      showNotice('Fix highlighted required fields before generating PDF.');
       return;
     }
     setShowErrors(false);
-    window.print();
+
+    const target = pdfSurfaceRef.current?.firstElementChild as HTMLElement | null;
+    if (!target) {
+      showNotice('PDF preview surface is not ready.');
+      return;
+    }
+
+    const safeTxNo = (slipData.transaction_details.transaction_no || 'draft')
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, '_');
+    const filename = `acknowledgement-slip-${safeTxNo}.pdf`;
+
+    setIsGeneratingPdf(true);
+    try {
+      await exportSlipElementToPdf(target, filename);
+      showNotice(`Downloaded ${filename}.`);
+    } catch {
+      showNotice('Could not generate PDF. Please try again.');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   };
 
   const handleLoadSlip = (slip: AcknowledgementSlipData) => {
@@ -230,10 +253,11 @@ export default function App() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              disabled={isGeneratingPdf}
+              className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
             >
               <Printer className="h-3.5 w-3.5" />
-              Print / Save PDF
+              {isGeneratingPdf ? 'Generating PDF...' : 'Print / Save PDF'}
             </button>
           </div>
         </div>
@@ -447,6 +471,16 @@ export default function App() {
           />
         </main>
       )}
+      {/* Dedicated Offscreen PDF Export Surface (42pt right-shifted layout) */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed left-[-10000px] top-0 bg-white"
+        style={{ width: '816px' }}
+      >
+        <div ref={pdfSurfaceRef}>
+          <SlipPreviewDocument data={slipData} pdfMode />
+        </div>
+      </div>
     </div>
   );
 }

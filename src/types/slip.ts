@@ -8,7 +8,15 @@ export type PaymentMode =
 
 export type PaymentStatus = 'Payment Successfull' | 'Pending' | 'Failed';
 
-export type FormCode = 'TM-A' | 'TM-M' | 'TM-R' | 'TM-O' | 'TM-C' | 'TM-P';
+export type StandardFormCode =
+  | 'TM-A'
+  | 'TM-M'
+  | 'TM-R'
+  | 'TM-O'
+  | 'TM-C'
+  | 'TM-P';
+
+export type FormCode = StandardFormCode | (string & {});
 
 export type PartyType = 'Proprietor' | 'Applicant' | 'Opponent' | 'Agent';
 

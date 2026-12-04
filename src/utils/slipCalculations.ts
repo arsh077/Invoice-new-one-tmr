@@ -1,9 +1,9 @@
 import type {
   AcknowledgementSlipData,
   BranchName,
-  FormCode,
   LineItem,
   RegistryAddress,
+  StandardFormCode,
   ValidationErrors,
 } from '../types/slip';
 
@@ -28,7 +28,7 @@ export const PAYMENT_STATUS_OPTIONS = [
   'Failed',
 ] as const;
 
-export const FORM_CODE_OPTIONS: FormCode[] = [
+export const FORM_CODE_OPTIONS: StandardFormCode[] = [
   'TM-A',
   'TM-M',
   'TM-R',
@@ -44,7 +44,7 @@ export const PARTY_TYPE_OPTIONS = [
   'Agent',
 ] as const;
 
-export const FORM_DEFAULT_DESCRIPTIONS: Record<FormCode, string> = {
+export const FORM_DEFAULT_DESCRIPTIONS: Record<StandardFormCode, string> = {
   'TM-A': 'A TRADE MARKS APPLICATION',
   'TM-M': 'APPLICATION/REQUEST FOR ANY MISCELLANEOUS FUNCTION',
   'TM-R': 'APPLICATION FOR RENEWAL / RESTORATION OF REGISTRATION',
@@ -373,7 +373,7 @@ export function validateSlipData(data: AcknowledgementSlipData): ValidationError
     const rowErrors: NonNullable<ValidationErrors['line_items']> = {};
     for (const item of data.line_items) {
       const rErr: NonNullable<ValidationErrors['line_items']>[string] = {};
-      if (!item.form_code) rErr.form_code = 'Form is required.';
+      if (!item.form_code.trim()) rErr.form_code = 'Form is required.';
       if (!item.description.trim()) rErr.description = 'Description is required.';
       if (!item.temp_no.trim()) rErr.temp_no = 'Temp# is required.';
       if (!item.party_type) rErr.party_type = 'Party Type is required.';

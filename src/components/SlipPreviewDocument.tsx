@@ -8,6 +8,7 @@ import {
 
 interface SlipPreviewDocumentProps {
   data: AcknowledgementSlipData;
+  pdfMode?: boolean;
 }
 
 export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
@@ -36,12 +37,16 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
       {/* Optional Browser Print Header matching IP India PDF */}
       {print_options.show_browser_chrome && (
         <div
+          className="slip-chrome-header"
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr auto 1fr',
             alignItems: 'center',
-            padding: '16px 32px 0 32px',
-            fontSize: '10.5px',
+            paddingTop: '18px',
+            paddingRight: '32px',
+            paddingBottom: '0',
+            paddingLeft: '32px',
+            fontSize: '10px',
             lineHeight: 1.2,
             color: '#111111',
           }}
@@ -56,10 +61,12 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
 
       {/* Main Content Area */}
       <div
+        className="slip-body"
         style={{
-          padding: print_options.show_browser_chrome
-            ? '24px 36px 32px 36px'
-            : '40px 36px 36px 36px',
+          paddingTop: print_options.show_browser_chrome ? '22px' : '40px',
+          paddingRight: '162px',
+          paddingBottom: print_options.show_browser_chrome ? '32px' : '36px',
+          paddingLeft: '48px',
           flex: '1 1 auto',
         }}
       >
@@ -76,12 +83,12 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
           <div
             style={{
               fontFamily: 'Arial, Helvetica, sans-serif',
-              fontSize: '14px',
+              fontSize: '12.5px',
               fontWeight: 400,
               lineHeight: 1.24,
               color: '#000000',
-              paddingTop: '12px',
-              maxWidth: '225px',
+              paddingTop: '20px',
+              maxWidth: '215px',
             }}
           >
             <div>{document_metadata.authority_name},</div>
@@ -116,7 +123,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
               alt="State Emblem of India - Satyameva Jayate"
               referrerPolicy="no-referrer"
               style={{
-                width: '52px',
+                width: '50px',
                 height: 'auto',
                 display: 'block',
               }}
@@ -129,7 +136,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
               display: 'flex',
               justifyContent: 'flex-end',
               alignItems: 'flex-start',
-              paddingTop: '2px',
+              paddingTop: '0px',
             }}
           >
             <img
@@ -137,7 +144,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
               alt="Intellectual Property India"
               referrerPolicy="no-referrer"
               style={{
-                width: '122px',
+                width: '119px',
                 height: 'auto',
                 display: 'block',
               }}
@@ -150,11 +157,11 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
           style={{
             textAlign: 'center',
             fontFamily: "'Liberation Sans', Arial, Helvetica, sans-serif",
-            fontSize: '16.5px',
+            fontSize: '15px',
             fontWeight: 700,
             color: '#000000',
             marginTop: '14px',
-            marginBottom: '12px',
+            marginBottom: '10px',
             letterSpacing: '0.01em',
           }}
         >
@@ -165,13 +172,13 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '55.5% 44.5%',
-            columnGap: '10px',
+            gridTemplateColumns: '1fr 222px',
+            columnGap: '14px',
             alignItems: 'start',
-            fontSize: '10.2px',
-            lineHeight: 1.55,
+            fontSize: '9px',
+            lineHeight: 1.48,
             color: '#000000',
-            marginBottom: '4px',
+            marginBottom: '6px',
           }}
         >
           {/* Left: Recipient & Branch */}
@@ -185,7 +192,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
-                gap: '14px',
+                gap: '12px',
               }}
             >
               {recipient_details.attorney_code.trim() !== '' && (
@@ -201,17 +208,17 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
               style={{
                 width: '100%',
                 borderCollapse: 'collapse',
-                fontSize: '10.2px',
-                lineHeight: 1.55,
+                fontSize: '9px',
+                lineHeight: 1.48,
                 color: '#000000',
               }}
             >
               <tbody>
                 <tr>
-                  <td style={{ width: '162px', padding: 0, verticalAlign: 'top' }}>
+                  <td style={{ width: '122px', padding: 0, verticalAlign: 'top' }}>
                     Transaction No.
                   </td>
-                  <td style={{ width: '12px', padding: 0, verticalAlign: 'top' }}>
+                  <td style={{ width: '8px', padding: 0, verticalAlign: 'top' }}>
                     :
                   </td>
                   <td
@@ -270,15 +277,15 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         <table className="slip-grid-table" data-testid="slip-line-items-table">
           <thead>
             <tr>
-              <th style={{ width: '36px' }}>S.N0.</th>
-              <th style={{ width: '42px' }}>Form</th>
-              <th>Description</th>
-              <th style={{ width: '50px' }}>Temp#</th>
-              <th style={{ width: '40px' }}>Ref.No.</th>
-              <th style={{ width: '56px' }}>Party Type</th>
-              <th style={{ width: '58px' }}>Party Code</th>
+              <th style={{ width: '32px' }}>S.N0.</th>
+              <th style={{ width: '36px' }}>Form</th>
+              <th style={{ minWidth: '132px' }}>Description</th>
+              <th style={{ width: '48px' }}>Temp#</th>
+              <th style={{ width: '36px' }}>Ref.No.</th>
+              <th style={{ width: '50px' }}>Party Type</th>
+              <th style={{ width: '50px' }}>Party Code</th>
               <th>Party Name</th>
-              <th style={{ width: '58px' }}>Amount Rs.</th>
+              <th style={{ width: '52px' }}>Amount Rs.</th>
             </tr>
           </thead>
           <tbody>
@@ -300,12 +307,12 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={6} style={{ padding: '8px 5px' }}>
+              <td colSpan={6} style={{ padding: '6px 4px' }}>
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'baseline',
-                    gap: '24px',
+                    gap: '16px',
                   }}
                 >
                   <span style={{ whiteSpace: 'nowrap' }}>Amount in Words :</span>
@@ -316,16 +323,16 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
                 colSpan={2}
                 style={{
                   textAlign: 'right',
-                  padding: '6px 6px',
+                  padding: '4px 5px',
                   whiteSpace: 'nowrap',
                 }}
               >
                 <span>Total : </span>
-                <span style={{ fontSize: '17px', lineHeight: 1, marginLeft: '2px' }}>
+                <span style={{ fontSize: '15px', lineHeight: 1, marginLeft: '2px' }}>
                   ₹
                 </span>
               </td>
-              <td className="tabular-nums" style={{ padding: '6px 5px' }}>
+              <td className="tabular-nums" style={{ padding: '4px 4px' }}>
                 {totalAmount}
               </td>
             </tr>
@@ -335,9 +342,9 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
         {/* Receipt Statement, Payment Mode, Status & Footer Declaration */}
         <div
           style={{
-            marginTop: '14px',
-            fontSize: '11px',
-            lineHeight: 1.55,
+            marginTop: '12px',
+            fontSize: '9.5px',
+            lineHeight: 1.48,
             color: '#000000',
           }}
         >
@@ -351,7 +358,7 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
           <div style={{ marginTop: '4px' }}>
             {transaction_details.payment_status}
           </div>
-          <div style={{ marginTop: '24px' }}>
+          <div style={{ marginTop: '22px' }}>
             {document_metadata.footer_declaration}
           </div>
         </div>
@@ -360,12 +367,16 @@ export const SlipPreviewDocument: React.FC<SlipPreviewDocumentProps> = ({
       {/* Optional Browser Print Footer matching IP India PDF */}
       {print_options.show_browser_chrome && (
         <div
+          className="slip-chrome-footer"
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '0 32px 18px 32px',
-            fontSize: '10.5px',
+            paddingTop: '0',
+            paddingRight: '32px',
+            paddingBottom: '18px',
+            paddingLeft: '32px',
+            fontSize: '10px',
             lineHeight: 1.2,
             color: '#111111',
             marginTop: 'auto',

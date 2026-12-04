@@ -30,6 +30,8 @@ interface SlipEditorFormProps {
   onChange: (next: AcknowledgementSlipData) => void;
 }
 
+const ADD_DETAILS_OPTION_VALUE = '__ADD_DETAILS__';
+
 const inputBaseClass =
   'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition-colors';
 
@@ -42,6 +44,9 @@ export const SlipEditorForm: React.FC<SlipEditorFormProps> = ({
   onChange,
 }) => {
   const [showRegistryOverride, setShowRegistryOverride] = useState(false);
+  const [customFormRows, setCustomFormRows] = useState<Record<string, boolean>>(
+    {}
+  );
 
   const totalAmount = calculateTotalAmount(data.line_items);
   const amountInWords = numberToIndianRupeesWords(totalAmount);
@@ -105,12 +110,19 @@ export const SlipEditorForm: React.FC<SlipEditorFormProps> = ({
     const nextItems = data.line_items.map((item) => {
       if (item.id !== id) return item;
       const updated = { ...item, ...patch };
-      if (patch.form_code && patch.form_code !== item.form_code) {
+      if (
+        patch.form_code !== undefined &&
+        patch.form_code !== item.form_code &&
+        patch.form_code in FORM_DEFAULT_DESCRIPTIONS
+      ) {
         const wasDefault = Object.values(FORM_DEFAULT_DESCRIPTIONS).includes(
           item.description
         );
         if (wasDefault || !item.description.trim()) {
-          updated.description = FORM_DEFAULT_DESCRIPTIONS[patch.form_code];
+          updated.description =
+            FORM_DEFAULT_DESCRIPTIONS[
+              patch.form_code as keyof typeof FORM_DEFAULT_DESCRIPTIONS
+            ];
         }
       }
       return updated;
@@ -650,24 +662,87 @@ export const SlipEditorForm: React.FC<SlipEditorFormProps> = ({
                       >
                         Form <span className="text-red-600">*</span>
                       </label>
-                      <select
-                        id={`form_code_${item.id}`}
-                        value={item.form_code}
-                        onChange={(e) =>
-                          updateLineItem(item.id, {
-                            form_code: e.target.value as FormCode,
-                          })
-                        }
-                        className={
-                          rowErr.form_code ? inputErrorClass : inputBaseClass
-                        }
-                      >
-                        {FORM_CODE_OPTIONS.map((code) => (
-                          <option key={code} value={code}>
-                            {code}
-                          </option>
-                        ))}
-                      </select>
+                      {(() => {
+                        const isStandardCode = FORM_CODE_OPTIONS.includes(
+                          item.form_code as (typeof FORM_CODE_OPTIONS)[number]
+                        );
+                        const isCustomMode =
+                          Boolean(customFormRows[item.id]) || !isStandardCode;
+
+                        return (
+                          <>
+                            <select
+                              id={`form_code_${item.id}`}
+                              value={
+                                isCustomMode
+                                  ? ADD_DETAILS_OPTION_VALUE
+                                  : item.form_code
+                              }
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val === ADD_DETAILS_OPTION_VALUE) {
+                                  setCustomFormRows((prev) => ({
+                                    ...prev,
+                                    [item.id]: true,
+                                  }));
+                                  if (isStandardCode) {
+                                    updateLineItem(item.id, { form_code: '' });
+                                  }
+                                } else {
+                                  setCustomFormRows((prev) => ({
+                                    ...prev,
+                                    [item.id]: false,
+                                  }));
+                                  updateLineItem(item.id, {
+                                    form_code: val as FormCode,
+                                  });
+                                }
+                              }}
+                              className={
+                                rowErr.form_code
+                                  ? inputErrorClass
+                                  : inputBaseClass
+                              }
+                            >
+                              <option value={ADD_DETAILS_OPTION_VALUE}>
+                                + Add Details
+                              </option>
+                              {FORM_CODE_OPTIONS.map((code) => (
+                                <option key={code} value={code}>
+                                  {code}
+                                </option>
+                              ))}
+                            </select>
+
+                            {isCustomMode && (
+                              <input
+                                id={`custom_form_code_${item.id}`}
+                                type="text"
+                                autoFocus
+                                aria-label="Custom Form Code"
+                                placeholder="Enter Form (e.g. TM-B)"
+                                value={item.form_code}
+                                onChange={(e) =>
+                                  updateLineItem(item.id, {
+                                    form_code: e.target.value,
+                                  })
+                                }
+                                className={`mt-2 ${
+                                  rowErr.form_code
+                                    ? inputErrorClass
+                                    : inputBaseClass
+                                }`}
+                              />
+                            )}
+
+                            {rowErr.form_code && (
+                              <p className="mt-1 text-xs text-red-600">
+                                {rowErr.form_code}
+                              </p>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <div className="sm:col-span-4">
