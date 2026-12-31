@@ -6,6 +6,8 @@ import {
   createReferenceSlip,
   formatAcknowledgementDate,
   formatPrintTimestampFromIso,
+  generateRandomChallanId,
+  generateRandomTransactionNo,
   hasValidationErrors,
   numberToIndianRupeesWords,
   REGISTRY_ADDRESS_BY_BRANCH,
@@ -97,3 +99,23 @@ test('branch registry lookup and schema export payload compute totals accurately
     'Mumbai-400037'
   );
 });
+
+test('generateRandomTransactionNo produces valid IP India format', () => {
+  const tx = generateRandomTransactionNo(() => 0.5);
+  assert.equal(tx, 'O-0005500000');
+  assert.match(tx, /^O-000\d{7}$/);
+
+  const slip = createReferenceSlip();
+  slip.transaction_details.transaction_no = generateRandomTransactionNo(() => 0.123456);
+  assert.equal(hasValidationErrors(validateSlipData(slip)), false);
+});
+
+test('generateRandomChallanId uses acknowledgement date DDMMYY prefix and 6 random digits', () => {
+  const challan = generateRandomChallanId('2026-11-21T04:45:18', () => 0.25);
+  assert.equal(challan, '21112600325000');
+  assert.match(challan, /^\d{14}$/);
+
+  const fallbackChallan = generateRandomChallanId('', () => 0.0);
+  assert.match(fallbackChallan, /^\d{6}00100000$/);
+});
+

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import type {
   AcknowledgementSlipData,
   BranchName,
@@ -16,6 +16,8 @@ import {
   FORM_CODE_OPTIONS,
   FORM_DEFAULT_DESCRIPTIONS,
   formatPrintTimestampFromIso,
+  generateRandomChallanId,
+  generateRandomTransactionNo,
   numberToIndianRupeesWords,
   PARTY_TYPE_OPTIONS,
   PAYMENT_MODE_OPTIONS,
@@ -424,23 +426,40 @@ export const SlipEditorForm: React.FC<SlipEditorFormProps> = ({
           <div>
             <label
               htmlFor="transaction_no"
-              className="mb-1.5 block text-xs font-medium text-slate-700"
+              className="mb-1.5 block text-xs font-medium text-slate-700 whitespace-nowrap"
             >
               Transaction No. <span className="text-red-600">*</span>
             </label>
-            <input
-              id="transaction_no"
-              type="text"
-              required
-              placeholder="0-0005885591"
-              value={data.transaction_details.transaction_no}
-              onChange={(e) =>
-                updateTransaction('transaction_no', e.target.value)
-              }
-              className={`${
-                errors.transaction_no ? inputErrorClass : inputBaseClass
-              } font-mono tabular-nums`}
-            />
+            <div className="relative">
+              <input
+                id="transaction_no"
+                type="text"
+                required
+                placeholder="0-0005885591"
+                value={data.transaction_details.transaction_no}
+                onChange={(e) =>
+                  updateTransaction('transaction_no', e.target.value)
+                }
+                className={`${
+                  errors.transaction_no ? inputErrorClass : inputBaseClass
+                } font-mono tabular-nums pr-[74px]`}
+              />
+              <button
+                type="button"
+                aria-label="Generate random Transaction No."
+                title="Generate random Transaction No."
+                onClick={() =>
+                  updateTransaction(
+                    'transaction_no',
+                    generateRandomTransactionNo()
+                  )
+                }
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-medium leading-none text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Random
+              </button>
+            </div>
             {errors.transaction_no && (
               <p className="mt-1 text-xs text-red-600">
                 {errors.transaction_no}
@@ -451,21 +470,40 @@ export const SlipEditorForm: React.FC<SlipEditorFormProps> = ({
           <div>
             <label
               htmlFor="challan_id"
-              className="mb-1.5 block text-xs font-medium text-slate-700"
+              className="mb-1.5 block text-xs font-medium text-slate-700 whitespace-nowrap"
             >
               Challan Identification No. <span className="text-red-600">*</span>
             </label>
-            <input
-              id="challan_id"
-              type="text"
-              required
-              placeholder="22102600109673"
-              value={data.transaction_details.challan_id}
-              onChange={(e) => updateTransaction('challan_id', e.target.value)}
-              className={`${
-                errors.challan_id ? inputErrorClass : inputBaseClass
-              } font-mono tabular-nums`}
-            />
+            <div className="relative">
+              <input
+                id="challan_id"
+                type="text"
+                required
+                placeholder="22102600109673"
+                value={data.transaction_details.challan_id}
+                onChange={(e) => updateTransaction('challan_id', e.target.value)}
+                className={`${
+                  errors.challan_id ? inputErrorClass : inputBaseClass
+                } font-mono tabular-nums pr-[74px]`}
+              />
+              <button
+                type="button"
+                aria-label="Generate random Challan Identification No."
+                title="Generate random Challan Identification No."
+                onClick={() =>
+                  updateTransaction(
+                    'challan_id',
+                    generateRandomChallanId(
+                      data.transaction_details.acknowledgement_date
+                    )
+                  )
+                }
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center gap-1 rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-[11px] font-medium leading-none text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap"
+              >
+                <RefreshCw className="h-3 w-3" />
+                Random
+              </button>
+            </div>
             {errors.challan_id && (
               <p className="mt-1 text-xs text-red-600">{errors.challan_id}</p>
             )}

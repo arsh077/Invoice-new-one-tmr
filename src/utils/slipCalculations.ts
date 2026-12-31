@@ -330,6 +330,33 @@ export function formatPrintTimestampFromIso(isoDateTime: string): string {
   return `${Number(month)}/${Number(day)}/${shortYear}, ${hour12}:${min} ${period}`;
 }
 
+export function generateRandomTransactionNo(
+  rng: () => number = Math.random
+): string {
+  const randomSeven = Math.floor(1000000 + rng() * 9000000);
+  return `O-000${randomSeven}`;
+}
+
+export function generateRandomChallanId(
+  isoDateTime?: string,
+  rng: () => number = Math.random
+): string {
+  let datePrefix = '';
+  const match = isoDateTime?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) {
+    const [, year, month, day] = match;
+    datePrefix = `${day}${month}${year.slice(-2)}`;
+  } else {
+    const now = new Date();
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const shortYear = String(now.getFullYear()).slice(-2);
+    datePrefix = `${day}${month}${shortYear}`;
+  }
+  const randomSix = Math.floor(100000 + rng() * 900000);
+  return `${datePrefix}00${randomSix}`;
+}
+
 export function validateSlipData(data: AcknowledgementSlipData): ValidationErrors {
   const errors: ValidationErrors = {};
 
